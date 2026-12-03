@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <!-- Import-Map muss vor jedem modulepreload/Modul stehen, sonst ignoriert Firefox sie -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"
+      }
+    }
+  </script>
+  <title>Wasser und Lipide · 3D-Modell</title>
+  <meta name="description" content="Interaktives 3D-Modell: Bau und Polarität des Wassermoleküls, Wasserstoffbrücken, Ionen in Wasser, Oberflächenspannung, Lipide, Pfefferversuch, Micellen und Vesikel – Vorstufe zum Modell der Biomembran." />
+  <meta name="theme-color" content="#060c18" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Wasser &amp; Lipide 3D" />
+  <link rel="apple-touch-icon" href="icons/icon-180.png" />
+  <meta property="og:title" content="Wasser und Lipide – interaktives 3D-Modell" />
+  <meta property="og:image" content="img/render.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="src/style.css" />
+  <link rel="modulepreload" href="src/content.js" />
+  <link rel="preload" href="models/wasser.glb" as="fetch" crossorigin />
+</head>
+<body>
+  <div id="app">
+    <canvas id="scene" aria-label="3D-Ansicht: Wasser und Lipide"></canvas>
+    <div class="vignette"></div>
+    <div class="grain"></div>
+
+    <div id="hotspots" aria-live="off"></div>
+    <div id="hoverTip" role="tooltip"></div>
+
+    <header class="brand">
+      <a class="logo" href="./" aria-label="Neu laden"><img src="lmg-tech-logo.png" alt="LMG TECH" width="72" height="72" /></a>
+      <div class="titles">
+        <div class="eyebrow" id="eyebrow">Biologie · EF</div>
+        <h1>Wasser <em>&amp; Lipide</em></h1>
+        <p>Polarität, Wasserstoffbrücken, Membranbausteine – in 3D</p>
+      </div>
+    </header>
+
+    <nav class="index" id="index" aria-label="Bausteine">
+      <button class="index-toggle" id="indexToggle" aria-expanded="true">
+        <span>Bausteine</span><span class="count" id="partCount"></span><svg viewBox="0 0 12 12" width="12" height="12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+      <ol id="partList"></ol>
+    </nav>
+
+    <section class="proc" id="proc" aria-label="Ansichten">
+      <div class="proc-top"><span>Ansicht</span><b id="procName">Das Wassermolekül</b></div>
+      <div class="chap"><small>Wasser</small><div class="proc-btns worlds" id="worlds0"></div></div>
+      <div class="chap"><small>Lipide</small><div class="proc-btns worlds" id="worlds1"></div></div>
+      <div class="sec-stage">
+        <div class="proc-btns stages" id="stageBtns"></div>
+        <div class="stage-name"><small id="stageWho"></small><strong id="stageModel"></strong></div>
+      </div>
+      <div class="sec-exp">
+        <div class="ptrack"><i id="procBar"></i></div>
+        <div class="proc-btns">
+          <button class="pbtn" id="btnRun" title="Ablauf starten/anhalten">▶ Start</button>
+          <button class="pbtn ghost" id="btnReset" aria-label="Von vorn" title="Von vorn">↺</button>
+        </div>
+      </div>
+      <dl class="count" id="count"></dl>
+    </section>
+
+    <aside id="info" class="info" aria-hidden="true">
+      <button class="close" id="infoClose" aria-label="Schließen">×</button>
+      <div class="info-kicker"><span class="swatch"></span><span id="infoKicker"></span></div>
+      <h2 id="infoTitle"></h2>
+      <p id="infoText"></p>
+      <dl id="infoFacts"></dl>
+      <div class="info-actions">
+        <button class="btn" id="infoFocus">Heranzoomen</button>
+        <button class="btn ghost" id="infoPrev" aria-label="Vorheriger Baustein">←</button>
+        <button class="btn ghost" id="infoNext" aria-label="Nächster Baustein">→</button>
+      </div>
+    </aside>
+
+    <div class="zoom" aria-label="Zoom">
+      <button id="zoomIn" aria-label="Hineinzoomen">+</button>
+      <input id="zoomSlider" type="range" min="0" max="1000" value="500" orient="vertical" aria-label="Zoomstufe" />
+      <button id="zoomOut" aria-label="Herauszoomen">−</button>
+    </div>
+
+    <section class="phase" id="phase" aria-live="polite">
+      <div class="phase-top">
+        <span class="phase-no" id="phaseNo">01</span><span class="phase-step" id="phaseStep"></span>
+        <span class="phase-nav"><button id="phasePrev" aria-label="Vorherige Station">‹</button><button id="phaseNext" aria-label="Nächste Station">›</button></span>
+      </div>
+      <h3 id="phaseTitle">Wasser und Lipide</h3>
+      <p id="phaseText"></p>
+      <div class="phase-track" id="phaseTrack"></div>
+    </section>
+
+    <footer class="controls">
+      <button class="play paused" id="play" aria-label="Rundgang abspielen">
+        <svg class="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+        <svg class="i-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg>
+      </button>
+      <div class="timeline">
+        <input id="scrub" type="range" min="0" max="19999" value="0" step="1" aria-label="Rundgang" />
+        <div class="ticks" id="ticks"></div>
+      </div>
+      <div class="chips">
+        <button class="chip on" id="motion" aria-pressed="true" title="Wärmebewegung ein/aus (B)">Bewegung</button>
+        <button class="chip on" id="hbonds" aria-pressed="true" title="Wasserstoffbrücken zeigen (H)">Brücken</button>
+        <button class="chip wchip" id="zaehlen" aria-pressed="false" data-w="oberflaeche" title="Moleküle nach Zahl ihrer Wasserstoffbrücken färben">Zählen</button>
+        <button class="chip wchip on" id="huelle" aria-pressed="true" data-w="ionen" title="Hydrathülle hervorheben">Hülle</button>
+        <button class="chip wchip" id="polar" aria-pressed="false" data-w="lipide" title="Polare (rot) und unpolare (gelb) Teile färben">Polarität</button>
+        <button class="chip wchip on" id="schnitt" aria-pressed="true" data-w="aggregate" title="Vordere Hälfte ausblenden">Schnitt</button>
+        <button class="chip on" id="labels" aria-pressed="true" title="Beschriftungen ein/aus">Labels</button>
+        <button class="chip" id="reset" title="Ansicht zurücksetzen">Ansicht</button>
+      </div>
+    </footer>
+
+    <div id="loader">
+      <div class="loader-inner">
+        <img src="lmg-tech-logo.png" alt="LMG TECH" width="64" height="64" />
+        <div class="loader-title">Lade Modell</div>
+        <div class="loader-bar"><i id="loadBar"></i></div>
+        <div class="loader-pct" id="loadPct">0 %</div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,520 @@
+// Inhalte: Bausteine (Info-Panel), Ansichten mit Stufen und Rundgang in zwei Fassungen.
+//   Vollfassung (index.html): Beobachtung → Erklärung, zur Besprechung.
+//   Schülerfassung (index.html?aufgabe): gleiche Stationen, nur Beobachtungsaufträge und Fragen (ohne Deutung).
+// Vorstufe zum Modell „Die Biomembran“ (BLENDERbiomembran), Biologie EF.
+
+export const CHAPTERS = [
+  ['wasser', 'Wasser', ['molekuel', 'bruecken', 'ionen', 'oberflaeche']],
+  ['lipide', 'Lipide', ['lipide', 'phasen', 'pfeffer', 'aggregate']],
+];
+
+// stages: Stufen innerhalb einer Ansicht; exp: Ablauf mit Start-Knopf (Dauer in s, je Stufe möglich)
+export const WORLDS = {
+  molekuel: {
+    name: 'Das Wassermolekül', short: 'Molekül',
+    stages: [
+      { short: 'Aufbau', who: 'Atome und Bindungen', name: 'Kugel-Stab-Modell' },
+      { short: 'Elektronen', who: 'Elektronenpaare', name: 'Gewinkelter Bau' },
+      { short: 'Teilladung', who: 'Elektronegativität', name: 'Polare Bindungen' },
+      { short: 'Dipol', who: 'Ladungsschwerpunkte', name: 'Dipolmolekül (vgl. CO₂)' },
+    ],
+  },
+  bruecken: {
+    name: 'Wasserstoffbrücken', short: 'H-Brücken',
+    stages: [
+      { short: 'Zwei Moleküle', who: 'Anziehung δ+ ··· δ−', name: 'Eine Wasserstoffbrücke' },
+      { short: 'Viele Moleküle', who: 'Ausschnitt aus Wasser', name: 'Netzwerk aus Brücken' },
+    ],
+  },
+  ionen: { name: 'Ionen in Wasser', short: 'Ionen' },
+  oberflaeche: {
+    name: 'Oberflächenspannung', short: 'Oberfläche',
+    stages: [
+      { short: 'Teilchen', who: 'Teilchenebene', name: 'Kräfte innen und an der Oberfläche' },
+      { short: 'Büroklammer', who: 'Beobachtung', name: 'Eine Büroklammer schwimmt' },
+    ],
+  },
+  lipide: {
+    name: 'Lipide', short: 'Lipide',
+    stages: [
+      { short: 'Fettsäuren', who: 'Bausteine', name: 'Fettsäuren' },
+      { short: 'Fett', who: 'Speicherlipid', name: 'Fett (Triglycerid)' },
+      { short: 'Phospholipid', who: 'Membranlipid', name: 'Phospholipid' },
+      { short: 'Symbol', who: 'Vereinfachung', name: 'Kopf und zwei Schwänze' },
+    ],
+  },
+  phasen: { name: 'Öl und Wasser', short: 'Öl/Wasser', exp: 12, run: 'Schütteln' },
+  pfeffer: { name: 'Pfefferversuch', short: 'Pfeffer', exp: 16, run: 'Tropfen' },
+  aggregate: {
+    name: 'Micelle und Vesikel', short: 'Micelle',
+    stages: [
+      { short: 'Micelle', who: 'Fettsäuren, Seife', name: 'Micelle' },
+      { short: 'Vesikel', who: 'Phospholipide', name: 'Doppelschicht und Vesikel' },
+    ],
+    exp: [12, 20],
+  },
+};
+
+export const GROUPS = [
+  ['molekuel', 'Wassermolekül', ['sauerstoff', 'wasserstoff', 'bindung', 'freiep', 'winkel', 'teilladung', 'dipol', 'co2']],
+  ['bruecken', 'Wasserstoffbrücken', ['wmol', 'hbruecke', 'netz']],
+  ['ionen', 'Ionen in Wasser', ['na', 'cl', 'hydrat']],
+  ['oberflaeche', 'Oberflächenspannung', ['innen', 'rand', 'kraefte', 'klammer', 'haut']],
+  ['lipide', 'Lipide', ['carboxy', 'kette', 'doppel', 'glycerin', 'ester', 'phosphat', 'kopf', 'schwanz']],
+  ['phasen', 'Öl und Wasser', ['wasserphase', 'oelphase', 'hydrophil', 'fett', 'amphiphil']],
+  ['pfeffer', 'Pfefferversuch', ['schale', 'pfeffer', 'pipette', 'film', 'wasseroben']],
+  ['aggregate', 'Micelle und Vesikel', ['micelle', 'doppelschicht', 'innenraum']],
+];
+
+// world: Ansicht; stages: in welchen Stufen das Teil zu sehen ist; meshes: Namen(-anfänge) der 3D-Teile
+export const ANNOTATIONS = [
+  // ------------------------------------------------------------ Wassermolekül
+  {
+    id: 'sauerstoff', title: 'Sauerstoffatom', kicker: 'O · 8 Protonen', color: '#e0453a', anchor: 'dyn:O', world: 'molekuel',
+    meshes: ['M_O'],
+    text: 'Das Sauerstoffatom hat sechs Valenzelektronen. Mit zwei Wasserstoffatomen bildet es zwei Elektronenpaarbindungen und erreicht so die Edelgaskonfiguration (Oktett). Zwei Elektronenpaare bleiben frei.',
+    aufgabe: 'Das rote Atom ist ein Sauerstoffatom. Zähle, wie viele Bindungen es eingeht.',
+    facts: [['Valenzelektronen', '6'], ['Bindungen', '2'], ['freie Elektronenpaare', '2'], ['Elektronegativität', '3,5']],
+    factsAufgabe: [['Valenzelektronen', '6']],
+  },
+  {
+    id: 'wasserstoff', title: 'Wasserstoffatom', kicker: 'H · 1 Proton', color: '#f2f2f2', anchor: 'dyn:H', world: 'molekuel',
+    meshes: ['M_H'],
+    text: 'Jedes Wasserstoffatom bringt ein Elektron in die Bindung ein. Mit dem bindenden Elektronenpaar erreicht es die Edelgaskonfiguration des Heliums.',
+    aufgabe: 'Die weißen Atome sind Wasserstoffatome.',
+    facts: [['Valenzelektronen', '1'], ['Elektronegativität', '2,1']],
+    factsAufgabe: [['Valenzelektronen', '1']],
+  },
+  {
+    id: 'bindung', title: 'Polare Elektronenpaarbindung', kicker: 'O–H-Bindung', color: '#cfd3da', anchor: 'dyn:bindung', world: 'molekuel',
+    meshes: ['M_Stab', 'M_LobeB'],
+    text: 'Sauerstoff zieht das bindende Elektronenpaar stärker an als Wasserstoff (Elektronegativität 3,5 gegenüber 2,1). Das Elektronenpaar ist zum Sauerstoff verschoben: Die Bindung ist polar. Am Sauerstoff entsteht eine negative Teilladung (δ−), an den Wasserstoffatomen je eine positive (δ+).',
+    aufgabe: 'Ein Strich (Stab) steht für ein gemeinsames Elektronenpaar. Beobachte, wo sich das Elektronenpaar in der Stufe „Teilladung“ aufhält.',
+    facts: [['Bindungslänge', '96 pm'], ['ΔEN', '3,5 − 2,1 = 1,4'], ['Bindungsenergie', '≈ 460 kJ/mol']],
+    factsAufgabe: [['Bindungslänge', '96 pm'], ['EN (O / H)', '3,5 / 2,1']],
+  },
+  {
+    id: 'freiep', title: 'Freie Elektronenpaare', kicker: 'nicht bindend', color: '#9fc4ff', anchor: 'dyn:freiep', world: 'molekuel', stages: [1, 2],
+    meshes: ['M_LobeF'],
+    text: 'Die vier Elektronenpaare des Sauerstoffs (zwei bindende, zwei freie) stoßen sich ab und richten sich etwa wie ein Tetraeder aus. Die freien Elektronenpaare brauchen etwas mehr Platz. Deshalb ist das Molekül gewinkelt (104,5°) und nicht gestreckt.',
+    aufgabe: 'Die blauen Keulen stehen für Elektronenpaare. Beschreibe, wie sie um das Sauerstoffatom angeordnet sind.',
+    facts: [['Anzahl', '2'], ['Anordnung', 'tetraedrisch (mit den Bindungen)'], ['Folge', 'gewinkeltes Molekül']],
+    factsAufgabe: [['Anzahl', '2']],
+  },
+  {
+    id: 'winkel', title: 'Bindungswinkel', kicker: '104,5°', color: '#ffd166', anchor: 'dyn:winkel', world: 'molekuel', stages: [1, 2, 3],
+    meshes: ['Winkel'],
+    text: 'Der Winkel zwischen den beiden O–H-Bindungen beträgt 104,5°. Er ist etwas kleiner als der Tetraederwinkel (109,5°), weil die freien Elektronenpaare die Bindungen zusammendrücken.',
+    aufgabe: 'Der gelbe Bogen markiert den Winkel zwischen den beiden Bindungen.',
+    facts: [['H–O–H', '104,5°'], ['Tetraederwinkel', '109,5°']],
+    factsAufgabe: [['H–O–H', '104,5°']],
+  },
+  {
+    id: 'teilladung', title: 'Teilladungen', kicker: 'δ− und δ+', color: '#e5484d', anchor: 'dyn:pot', world: 'molekuel', stages: [2, 3],
+    meshes: ['Pot_Wasser'],
+    text: 'Die farbige Hülle zeigt die Ladungsverteilung an der Oberfläche des Moleküls: rot = negative Teilladung (Elektronen-Überschuss) am Sauerstoff, blau = positive Teilladung an den Wasserstoffatomen. Das Molekül ist insgesamt ungeladen.',
+    aufgabe: 'Die Hülle zeigt die Ladungsverteilung (rot: negativ, blau: positiv). Beschreibe, wo welche Teilladung liegt.',
+    facts: [['rot', 'δ− (Sauerstoff)'], ['blau', 'δ+ (Wasserstoff)'], ['Gesamtladung', '0']],
+    factsAufgabe: [['rot', 'negative Teilladung'], ['blau', 'positive Teilladung']],
+  },
+  {
+    id: 'dipol', title: 'Dipol', kicker: 'Ladungsschwerpunkte', color: '#ffb35c', anchor: 'dyn:dipol', world: 'molekuel', stages: [3],
+    meshes: ['M_Dipol'],
+    text: 'Der Schwerpunkt der positiven Teilladungen liegt zwischen den Wasserstoffatomen, der Schwerpunkt der negativen Teilladung am Sauerstoff. Weil das Molekül gewinkelt ist, fallen beide nicht zusammen: Wasser ist ein Dipol – ein polarer Stoff.',
+    aufgabe: 'Die beiden Punkte markieren die Schwerpunkte der positiven und der negativen Teilladungen. Vergleiche ihre Lage beim Wasser und beim CO₂-Molekül.',
+    facts: [['Bedingungen', 'polare Bindungen + unsymmetrischer Bau'], ['Wasser', 'Dipol'], ['CO₂', 'kein Dipol']],
+    factsAufgabe: [],
+  },
+  {
+    id: 'co2', title: 'Kohlenstoffdioxid (Vergleich)', kicker: 'linear · kein Dipol', color: '#8b8f98', anchor: 'dyn:co2', world: 'molekuel', stages: [3],
+    meshes: ['C_', 'Pot_CO2'],
+    text: 'Auch die C=O-Bindungen sind polar. Das CO₂-Molekül ist aber gestreckt (linear): Die Schwerpunkte der positiven und negativen Teilladungen fallen in der Mitte zusammen. CO₂ ist deshalb kein Dipol.',
+    aufgabe: 'Auch im CO₂-Molekül sind die Bindungen polar. Vergleiche den Bau mit dem Wassermolekül.',
+    facts: [['Bindungen', 'polar (2 × C=O)'], ['Bau', 'linear (180°)'], ['Dipol', 'nein']],
+    factsAufgabe: [['Bindungen', 'polar'], ['Bau', 'linear (180°)']],
+  },
+  // ------------------------------------------------------------ Wasserstoffbrücken
+  {
+    id: 'wmol', title: 'Wassermolekül', kicker: 'Dipol', color: '#e0453a', anchor: 'dyn:wmol', world: 'bruecken',
+    meshes: ['D_WO', 'D_WH', 'S_WO', 'S_WH'],
+    text: 'Jedes Wassermolekül kann über seine beiden Wasserstoffatome zwei Brücken abgeben und über seine beiden freien Elektronenpaare zwei Brücken aufnehmen – also bis zu vier Wasserstoffbrücken bilden.',
+    aufgabe: 'Jedes Molekül besteht aus einem Sauerstoffatom (rot) und zwei Wasserstoffatomen (weiß).',
+    facts: [['Brücken je Molekül', 'bis zu 4'], ['in flüssigem Wasser', '≈ 3,5 im Mittel']],
+    factsAufgabe: [],
+  },
+  {
+    id: 'hbruecke', title: 'Wasserstoffbrücke', kicker: 'δ+ ··· δ−', color: '#7fd4ff', anchor: 'dyn:hb', world: 'bruecken',
+    meshes: ['D_HB', 'S_HB'],
+    text: 'Das positiv teilgeladene Wasserstoffatom eines Moleküls zieht ein freies Elektronenpaar am negativ teilgeladenen Sauerstoffatom eines Nachbarmoleküls an. Diese Anziehung heißt Wasserstoffbrücke(nbindung). Sie ist etwa zwanzigmal schwächer als die Elektronenpaarbindung im Molekül.',
+    aufgabe: 'Die gestrichelten Linien zeigen eine Anziehung zwischen zwei Molekülen. Beschreibe, welche Atome sie verbindet.',
+    facts: [['Abstand H···O', '≈ 180 pm'], ['Energie', '≈ 20 kJ/mol'], ['zum Vergleich O–H', '≈ 460 kJ/mol'], ['Lebensdauer', '≈ 10⁻¹² s']],
+    factsAufgabe: [['Abstand H···O', '≈ 180 pm']],
+  },
+  {
+    id: 'netz', title: 'Netzwerk', kicker: 'flüssiges Wasser', color: '#4fa3d9', anchor: 'dyn:netz', world: 'bruecken', stages: [1],
+    meshes: [],
+    text: 'In flüssigem Wasser bilden die Moleküle ein Netzwerk aus Wasserstoffbrücken. Die Brücken lösen sich ständig und bilden sich neu (in Billionstelsekunden). Das Netzwerk erklärt die hohe Siedetemperatur, die hohe Wärmekapazität und die Oberflächenspannung des Wassers.',
+    aufgabe: 'Beobachte die gestrichelten Linien eine Weile. Bleiben sie bestehen?',
+    facts: [['Siedetemperatur', '100 °C (ohne Brücken ≈ −80 °C)'], ['Simulation', 'Wärmebewegung, stark verlangsamt']],
+    factsAufgabe: [['Simulation', 'Wärmebewegung, stark verlangsamt']],
+  },
+  // ------------------------------------------------------------ Ionen
+  {
+    id: 'na', title: 'Natrium-Ion', kicker: 'Na⁺ · Kation', color: '#a78bfa', anchor: 'dyn:na', world: 'ionen',
+    meshes: ['I_Na'],
+    text: 'Das positiv geladene Natrium-Ion zieht die negativ teilgeladenen Sauerstoffatome der Wassermoleküle an. Etwa sechs Wassermoleküle umgeben es, die Wasserstoffatome zeigen nach außen.',
+    aufgabe: 'Das violette Teilchen ist ein Natrium-Ion (Na⁺). Beschreibe, wie die Wassermoleküle in seiner Nähe ausgerichtet sind.',
+    facts: [['Ladung', '+1'], ['Ionenradius', '102 pm'], ['Wassermoleküle in der 1. Hülle', '≈ 6']],
+    factsAufgabe: [['Ladung', '+1']],
+  },
+  {
+    id: 'cl', title: 'Chlorid-Ion', kicker: 'Cl⁻ · Anion', color: '#4fd17a', anchor: 'dyn:cl', world: 'ionen',
+    meshes: ['I_Cl'],
+    text: 'Das negativ geladene Chlorid-Ion zieht die positiv teilgeladenen Wasserstoffatome an. Die Wassermoleküle richten je ein Wasserstoffatom auf das Ion aus.',
+    aufgabe: 'Das grüne Teilchen ist ein Chlorid-Ion (Cl⁻). Beschreibe, wie die Wassermoleküle in seiner Nähe ausgerichtet sind.',
+    facts: [['Ladung', '−1'], ['Ionenradius', '181 pm'], ['Wassermoleküle in der 1. Hülle', '≈ 6 – 8']],
+    factsAufgabe: [['Ladung', '−1']],
+  },
+  {
+    id: 'hydrat', title: 'Hydrathülle', kicker: 'Ion-Dipol-Anziehung', color: '#ff8f6b', anchor: 'dyn:hydrat', world: 'ionen',
+    meshes: ['I_WO', 'I_WH', 'I_Bind'],
+    text: 'Gelöste Ionen sind von einer Hülle aus Wassermolekülen umgeben (Hydratation). Die Anziehung zwischen Ion und Dipol setzt Energie frei und hält die Ionen in Lösung. Mit ihrer Hydrathülle sind Ionen groß und hydrophil – durch eine Lipidschicht kommen sie kaum hindurch.',
+    aufgabe: 'Die hervorgehobenen Wassermoleküle bilden die Hülle um ein Ion. Vergleiche die Ausrichtung beim Na⁺ und beim Cl⁻.',
+    facts: [['Na⁺', 'O zeigt zum Ion'], ['Cl⁻', 'H zeigt zum Ion'], ['Bedeutung', 'Ionen sind hydrophil']],
+    factsAufgabe: [],
+  },
+  // ------------------------------------------------------------ Oberflächenspannung
+  {
+    id: 'innen', title: 'Molekül im Inneren', kicker: 'allseitig gebunden', color: '#7fd4ff', anchor: 'dyn:innen', world: 'oberflaeche', stages: [0],
+    meshes: ['O_Innen'],
+    text: 'Ein Molekül im Inneren hat ringsum Nachbarn, an die es über Wasserstoffbrücken gebunden ist. Die Anziehungskräfte heben sich im Mittel auf.',
+    aufgabe: 'Verfolge die Pfeile an diesem Molekül. In welche Richtungen zeigen sie?',
+    facts: [['Nachbarn', 'ringsum'], ['Summe der Kräfte', '≈ 0']],
+    factsAufgabe: [],
+  },
+  {
+    id: 'rand', title: 'Molekül an der Oberfläche', kicker: 'einseitig gebunden', color: '#ffb35c', anchor: 'dyn:rand', world: 'oberflaeche', stages: [0],
+    meshes: ['O_Rand'],
+    text: 'An der Oberfläche fehlen die Nachbarn nach oben (Luft). Die Moleküle werden nur zur Seite und nach innen gezogen. Die Oberfläche verhält sich deshalb wie eine gespannte Haut: Sie möchte möglichst klein sein.',
+    aufgabe: 'Verfolge die Pfeile an diesem Molekül. Vergleiche mit dem Molekül im Inneren.',
+    facts: [['Nachbarn', 'zur Seite und unten'], ['Summe der Kräfte', 'nach innen'], ['Wasserstoffbrücken', 'weniger als innen']],
+    factsAufgabe: [],
+  },
+  {
+    id: 'kraefte', title: 'Anziehungskräfte', kicker: 'Kohäsion', color: '#ffd166', anchor: 'dyn:rand', world: 'oberflaeche', stages: [0],
+    meshes: ['O_Pfeil', 'O_Summe'],
+    text: 'Die dünnen Pfeile zeigen zu den Nachbarn, mit denen das Molekül gerade eine Wasserstoffbrücke bildet. Der dicke Pfeil ist die Summe – gemittelt über alle Moleküle derselben Schicht und über die Zeit. Innen ist sie fast null, an der Oberfläche zeigt sie nach innen. Die Anziehung gleichartiger Teilchen untereinander heißt Kohäsion.',
+    aufgabe: 'Dünne Pfeile: Anziehung zu einzelnen Nachbarn. Dicker Pfeil: Summe. Beschreibe die Richtung des dicken Pfeils innen und an der Oberfläche.',
+    facts: [['Oberflächenspannung Wasser', '72 mN/m (25 °C)'], ['Ethanol zum Vergleich', '22 mN/m']],
+    factsAufgabe: [],
+  },
+  {
+    id: 'klammer', title: 'Büroklammer', kicker: 'Stahl · 7,9 g/cm³', color: '#b9c3cf', anchor: 'dyn:klammer', world: 'oberflaeche', stages: [1],
+    meshes: ['Klammer'],
+    text: 'Stahl ist fast achtmal dichter als Wasser. Vorsichtig aufgelegt, sinkt die Klammer trotzdem nicht ein: Sie drückt eine Mulde in die Oberfläche, und die gespannte „Haut“ trägt sie. Ein Tropfen Spülmittel – und sie geht unter.',
+    aufgabe: 'Die Büroklammer besteht aus Stahl (Dichte 7,9 g/cm³, Wasser 1,0 g/cm³). Beschreibe die Wasseroberfläche um die Klammer.',
+    facts: [['Dichte Stahl', '7,9 g/cm³'], ['Dichte Wasser', '1,0 g/cm³']],
+  },
+  {
+    id: 'haut', title: 'Gespannte Oberfläche', kicker: 'Mulde', color: '#4fa3d9', anchor: 'dyn:haut', world: 'oberflaeche', stages: [1],
+    meshes: ['Makro_Wasser'],
+    text: 'Die Oberfläche gibt unter der Klammer nach, reißt aber nicht. Die Wassermoleküle in der Oberfläche halten über Wasserstoffbrücken zusammen. So können auch Wasserläufer über das Wasser laufen.',
+    aufgabe: 'Beschreibe die Form der Oberfläche um die Klammer.',
+    facts: [['Beispiele', 'Wasserläufer, runde Tropfen']],
+    factsAufgabe: [],
+  },
+  // ------------------------------------------------------------ Lipide
+  {
+    id: 'carboxy', title: 'Carboxy-Gruppe', kicker: '–COOH · hydrophil', color: '#e46f56', anchor: 'dyn:g:Carboxy', world: 'lipide', stages: [0],
+    meshes: [],
+    text: 'Die Carboxy-Gruppe enthält zwei Sauerstoffatome und eine polare O–H-Bindung. Sie kann Wasserstoffbrücken zu Wasser bilden und ist der hydrophile Teil der Fettsäure. In Wasser gibt sie leicht ein Proton ab (–COO⁻).',
+    aufgabe: 'Die Carboxy-Gruppe ist der Teil mit den Sauerstoffatomen (rot). Begründe mit den Elektronegativitäten, ob sie polar ist.',
+    facts: [['Formel', '–COOH'], ['Eigenschaft', 'polar, hydrophil']],
+    factsAufgabe: [['Formel', '–COOH']],
+  },
+  {
+    id: 'kette', title: 'Kohlenwasserstoff-Kette', kicker: 'hydrophob · lipophil', color: '#f3d58b', anchor: 'dyn:g:Kette', world: 'lipide', stages: [0, 1, 2],
+    meshes: [],
+    text: 'Die lange Kette besteht nur aus Kohlenstoff- und Wasserstoffatomen. C–H-Bindungen sind kaum polar (EN 2,5 und 2,1). Die Kette ist unpolar: wasserabweisend (hydrophob) und fettliebend (lipophil).',
+    aufgabe: 'Die Kette besteht aus Kohlenstoff- (grau) und Wasserstoffatomen (weiß). Begründe mit den Elektronegativitäten (C: 2,5; H: 2,1), ob sie polar ist.',
+    facts: [['Atome', 'C und H'], ['ΔEN (C–H)', '0,4'], ['Eigenschaft', 'unpolar, hydrophob']],
+    factsAufgabe: [['Atome', 'C und H'], ['EN', 'C 2,5 · H 2,1']],
+  },
+  {
+    id: 'doppel', title: 'C=C-Doppelbindung', kicker: 'ungesättigt · Knick', color: '#ffd166', anchor: 'dyn:g:Doppelbindung', world: 'lipide', stages: [0, 1, 2],
+    meshes: [],
+    text: 'Ungesättigte Fettsäuren wie die Ölsäure haben eine C=C-Doppelbindung. In der natürlichen cis-Form knickt die Kette dort ab. Geknickte Ketten lassen sich schlechter dicht packen – Öle sind deshalb bei Raumtemperatur flüssig, Membranen bleiben flüssig.',
+    aufgabe: 'Vergleiche die beiden Fettsäuren. Eine hat eine Doppelbindung (doppelter Stab). Beschreibe den Unterschied in der Form.',
+    facts: [['Beispiel', 'Ölsäure (C18, cis-9)'], ['ohne Doppelbindung', 'Palmitinsäure (C16), gesättigt']],
+    factsAufgabe: [['Beispiel', 'Ölsäure (C18)']],
+  },
+  {
+    id: 'glycerin', title: 'Glycerin', kicker: 'Propan-1,2,3-triol', color: '#cdb98a', anchor: 'dyn:g:Glycerin', world: 'lipide', stages: [1, 2],
+    meshes: [],
+    text: 'Glycerin ist ein Alkohol mit drei OH-Gruppen. Im Fett sind alle drei mit Fettsäuren verestert. Im Phospholipid tragen zwei OH-Gruppen Fettsäuren, die dritte eine Phosphatgruppe.',
+    aufgabe: 'Glycerin ist das „Rückgrat“ aus drei Kohlenstoffatomen. Zähle, was daran gebunden ist.',
+    facts: [['OH-Gruppen', '3'], ['im Fett', '3 Fettsäuren'], ['im Phospholipid', '2 Fettsäuren + Phosphat']],
+    factsAufgabe: [['OH-Gruppen', '3']],
+  },
+  {
+    id: 'ester', title: 'Esterbindung', kicker: '–CO–O–', color: '#ff9a7a', anchor: 'dyn:g:Ester', world: 'lipide', stages: [1, 2],
+    meshes: [],
+    text: 'Eine OH-Gruppe des Glycerins und die Carboxy-Gruppe einer Fettsäure verbinden sich unter Abspaltung von Wasser (Kondensation). Dabei geht die O–H-Bindung der Carboxy-Gruppe verloren – das Fett ist insgesamt unpolar.',
+    aufgabe: 'An dieser Stelle ist die Fettsäure mit dem Glycerin verbunden. Vergleiche mit der freien Fettsäure: Was fehlt?',
+    facts: [['Reaktion', 'Veresterung (Kondensation)'], ['abgespalten', 'H₂O']],
+    factsAufgabe: [],
+  },
+  {
+    id: 'phosphat', title: 'Phosphat und Cholin', kicker: 'geladen · hydrophil', color: '#f39a32', anchor: 'dyn:g:Phosphat', world: 'lipide', stages: [2],
+    meshes: [],
+    text: 'Die Phosphatgruppe trägt eine negative Ladung, das Cholin eine positive. Dieser Kopf ist stark polar und sehr hydrophil. Phosphatidylcholin (Lecithin) ist das häufigste Phospholipid in Biomembranen.',
+    aufgabe: 'Am oberen Ende sitzen eine Phosphatgruppe (P orange) und Cholin (N blau). Beide sind geladen. Was folgt für ihr Verhalten gegenüber Wasser?',
+    facts: [['Phosphat', 'negativ geladen'], ['Cholin', 'positiv geladen'], ['Name', 'Phosphatidylcholin (Lecithin)']],
+    factsAufgabe: [['Phosphat', 'negativ geladen'], ['Cholin', 'positiv geladen']],
+  },
+  {
+    id: 'kopf', title: 'Hydrophiler Kopf', kicker: 'Symbol: Kugel', color: '#e46f56', anchor: 'dyn:symkopf', world: 'lipide', stages: [3],
+    meshes: ['L_SymKopf'],
+    text: 'Phosphat, Cholin, Glycerin und die Esterbindungen fasst man im Symbol als Kopf zusammen: polar und hydrophil. So erscheint das Phospholipid auch im Modell der Biomembran.',
+    aufgabe: 'Die rote Kugel ersetzt im Symbol mehrere Atomgruppen. Welche?',
+    facts: [['steht für', 'Phosphat, Cholin, Glycerin'], ['Eigenschaft', 'hydrophil, lipophob']],
+    factsAufgabe: [],
+  },
+  {
+    id: 'schwanz', title: 'Hydrophobe Schwänze', kicker: 'Symbol: zwei Striche', color: '#f3d58b', anchor: 'dyn:symschwanz', world: 'lipide', stages: [3],
+    meshes: ['L_SymSchwanz'],
+    text: 'Die beiden Fettsäurereste werden zu zwei Schwänzen: unpolar, hydrophob und lipophil. Der Knick im rechten Schwanz steht für die cis-Doppelbindung. Ein Molekül mit hydrophilem und hydrophobem Teil heißt amphiphil.',
+    aufgabe: 'Die gelben Schwänze ersetzen die Kohlenwasserstoff-Ketten. Erkläre den Knick.',
+    facts: [['steht für', '2 Fettsäurereste'], ['Eigenschaft', 'hydrophob, lipophil'], ['ganzes Molekül', 'amphiphil']],
+    factsAufgabe: [],
+  },
+  // ------------------------------------------------------------ Öl und Wasser
+  {
+    id: 'wasserphase', title: 'Wasser', kicker: 'polares Lösungsmittel', color: '#2f7fd6', anchor: 'dyn:wphase', world: 'phasen',
+    meshes: ['Phase_Wasser', 'P_WO', 'P_WH'],
+    text: 'Wassermoleküle halten über Wasserstoffbrücken zusammen. Polare und geladene Teilchen können sich dazwischenschieben, unpolare nicht: Sie würden Brücken unterbrechen, ohne selbst welche zu bilden. Wasser „drängt“ unpolare Stoffe heraus (hydrophober Effekt).',
+    aufgabe: 'Unten sammelt sich Wasser. Beschreibe, welche Teilchen sich dort ebenfalls sammeln.',
+    facts: [['Polarität', 'polar'], ['Dichte', '1,00 g/cm³']],
+  },
+  {
+    id: 'oelphase', title: 'Öl', kicker: 'unpolares Lösungsmittel', color: '#e8c547', anchor: 'dyn:ophase', world: 'phasen',
+    meshes: ['Phase_Oel'],
+    text: 'Öl besteht aus unpolaren Molekülen (Triglyceride). Es ist leichter als Wasser und schwimmt oben. Unpolare Stoffe lösen sich gut in Öl: „Ähnliches löst sich in Ähnlichem.“',
+    aufgabe: 'Oben sammelt sich Öl. Beschreibe, welche Teilchen sich dort sammeln.',
+    facts: [['Polarität', 'unpolar'], ['Dichte', '≈ 0,92 g/cm³']],
+  },
+  {
+    id: 'hydrophil', title: 'Hydrophile Stoffe', kicker: 'hydrophil = lipophob', color: '#8fd88a', anchor: 'dyn:glc', world: 'phasen',
+    meshes: ['P_Glc', 'P_Ion'],
+    text: 'Glucose (viele OH-Gruppen) und Ionen bilden Wasserstoffbrücken bzw. Hydrathüllen. Sie sind hydrophil („wasserliebend“) und zugleich lipophob („fettmeidend“): Sie bleiben im Wasser.',
+    aufgabe: 'Grüne Ringe: Glucose. Kugeln: Ionen. Beobachte, wo sie sich nach dem Schütteln befinden.',
+    facts: [['Beispiele', 'Glucose, Na⁺, Cl⁻'], ['hydrophil', 'wasserliebend'], ['lipophob', 'fettmeidend']],
+    factsAufgabe: [['Beispiele', 'Glucose, Na⁺, Cl⁻']],
+  },
+  {
+    id: 'fett', title: 'Fett (Triglycerid)', kicker: 'hydrophob = lipophil', color: '#f3d58b', anchor: 'dyn:tg', world: 'phasen',
+    meshes: ['P_TG'],
+    text: 'Fettmoleküle sind unpolar. Sie sind hydrophob („wassermeidend“) und lipophil („fettliebend“): Sie sammeln sich im Öl.',
+    aufgabe: 'Diese Moleküle haben drei gelbe Schwänze. Beobachte, wo sie sich nach dem Schütteln befinden.',
+    facts: [['hydrophob', 'wassermeidend'], ['lipophil', 'fettliebend']],
+    factsAufgabe: [],
+  },
+  {
+    id: 'amphiphil', title: 'Phospholipid', kicker: 'amphiphil', color: '#e46f56', anchor: 'dyn:pl', world: 'phasen',
+    meshes: ['P_Kopf', 'P_Schwanz'],
+    text: 'Phospholipide haben einen hydrophilen Kopf und hydrophobe Schwänze – sie sind amphiphil („beides liebend“). Sie sammeln sich an der Grenzfläche: Kopf ins Wasser, Schwänze ins Öl.',
+    aufgabe: 'Diese Moleküle haben einen roten Kopf und zwei gelbe Schwänze. Beschreibe, wo und wie sie sich anordnen.',
+    facts: [['amphiphil', 'hydrophiler + hydrophober Teil'], ['Lage', 'Grenzfläche Öl/Wasser']],
+    factsAufgabe: [],
+  },
+  // ------------------------------------------------------------ Pfefferversuch
+  {
+    id: 'schale', title: 'Petrischale mit Wasser', kicker: 'Versuchsaufbau', color: '#9fd6ff', anchor: 'dyn:schale', world: 'pfeffer',
+    meshes: ['Schale', 'Pf_Wasser'],
+    text: 'Eine flache Schale mit Leitungswasser. Gemahlener Pfeffer wird gleichmäßig auf die Oberfläche gestreut.',
+    aufgabe: 'Eine flache Schale mit Wasser, darauf gemahlener Pfeffer.',
+    facts: [['Material', 'Schale, Wasser, Pfeffer, Spülmittel'], ['Dauer', 'wenige Sekunden']],
+  },
+  {
+    id: 'pfeffer', title: 'Pfeffer', kicker: 'schwimmt', color: '#6b5444', anchor: 'dyn:pfeffer', world: 'pfeffer',
+    meshes: ['F_Pfeffer'],
+    text: 'Die Pfefferkörnchen sind hydrophob und werden von der Oberflächenspannung getragen. Sie wirken wie kleine Schwimmer, die anzeigen, wie sich die Oberfläche bewegt.',
+    aufgabe: 'Beobachte die Pfefferkörnchen, nachdem der Tropfen die Oberfläche berührt.',
+    facts: [['Eigenschaft', 'hydrophob, leicht'], ['Rolle', 'macht die Bewegung der Oberfläche sichtbar']],
+  },
+  {
+    id: 'pipette', title: 'Tropfen Spülmittel', kicker: 'amphiphile Moleküle', color: '#c0392b', anchor: 'dyn:pipette', world: 'pfeffer',
+    meshes: ['Pipette', 'Tropfen'],
+    text: 'Spülmittel enthält Tenside – amphiphile Moleküle wie Phospholipide. Mit in Ethanol gelöstem Lecithin (Phosphatidylcholin aus Soja oder Ei) gelingt der Versuch ebenso.',
+    aufgabe: 'Die Pipette enthält Spülmittel. Es enthält amphiphile Moleküle (Tenside).',
+    facts: [['Inhalt', 'Spülmittel (Tenside) oder Lecithin'], ['Teilchen', 'amphiphil']],
+  },
+  {
+    id: 'film', title: 'Monoschicht', kicker: 'Lupe: Teilchenebene', color: '#e46f56', anchor: 'dyn:film', world: 'pfeffer',
+    meshes: ['L_Kopf', 'L_Schwanz'],
+    text: 'Die amphiphilen Moleküle breiten sich blitzschnell als einlagige Schicht (Monoschicht) auf der Oberfläche aus: Köpfe ins Wasser, Schwänze in die Luft. Sie schieben sich zwischen die Wassermoleküle der Oberfläche und unterbrechen deren Wasserstoffbrücken. Dort sinkt die Oberflächenspannung.',
+    aufgabe: 'Die Lupe zeigt die Oberfläche auf Teilchenebene. Beschreibe, wie sich die Moleküle mit Kopf und Schwänzen anordnen.',
+    facts: [['Köpfe', 'im Wasser'], ['Schwänze', 'in der Luft'], ['Oberflächenspannung', '72 → ≈ 30 mN/m']],
+    factsAufgabe: [],
+  },
+  {
+    id: 'wasseroben', title: 'Wassermoleküle an der Oberfläche', kicker: 'Lupe', color: '#7fd4ff', anchor: 'dyn:woben', world: 'pfeffer',
+    meshes: ['L_WO', 'L_WH', 'L_HB'],
+    text: 'Wo noch keine Lipide sind, halten die Wassermoleküle der Oberfläche über Wasserstoffbrücken fest zusammen (hohe Spannung). Dieser intakte Rand zieht die Oberfläche – und mit ihr den Pfeffer – nach außen.',
+    aufgabe: 'Gestrichelt: Wasserstoffbrücken zwischen den obersten Wassermolekülen. Beobachte sie, wenn die Lipide kommen.',
+    facts: [['ohne Film', '72 mN/m'], ['mit Film', '≈ 30 mN/m']],
+    factsAufgabe: [],
+  },
+  // ------------------------------------------------------------ Micelle und Vesikel
+  {
+    id: 'micelle', title: 'Micelle', kicker: 'Kugel aus einer Schicht', color: '#e46f56', anchor: 'dyn:micelle', world: 'aggregate', stages: [0],
+    meshes: ['A_F'],
+    text: 'Amphiphile mit nur einem Schwanz (Seifen, Fettsäure-Anionen) lagern sich in Wasser zu Kugeln zusammen: Köpfe außen zum Wasser, Schwänze innen. Im Inneren ist kein Wasser. So kann Seife Fett „einpacken“ und abwaschen.',
+    aufgabe: 'Diese Moleküle haben einen Kopf und nur einen Schwanz. Beschreibe die Anordnung am Ende. Wo ist Wasser, wo nicht?',
+    facts: [['Durchmesser', '≈ 4 nm'], ['Moleküle', '≈ 50 – 100'], ['Inneres', 'unpolar, wasserfrei']],
+    factsAufgabe: [['Durchmesser', '≈ 4 nm']],
+  },
+  {
+    id: 'doppelschicht', title: 'Lipid-Doppelschicht', kicker: 'Vesikel', color: '#f3d58b', anchor: 'dyn:vesikel', world: 'aggregate', stages: [1],
+    meshes: ['A_Kopf', 'A_Schwanz'],
+    text: 'Phospholipide haben zwei Schwänze und sind zu „dick“ für eine Kugel. Sie bilden Doppelschichten: Schwänze zueinander, Köpfe außen. Ein flacher Fleck hätte einen offenen Rand, an dem Schwänze ans Wasser grenzen. Er krümmt sich deshalb und schließt sich zu einem Bläschen (Vesikel).',
+    aufgabe: 'Beobachte, wie sich die Moleküle zuerst anordnen und was dann mit dem Fleck geschieht. Achte auf den Rand.',
+    facts: [['Dicke', '≈ 5 nm'], ['Vesikel im Modell', '≈ 25 nm Durchmesser'], ['Antrieb', 'hydrophober Effekt']],
+    factsAufgabe: [['Dicke', '≈ 5 nm']],
+  },
+  {
+    id: 'innenraum', title: 'Wasser im Vesikel', kicker: 'eigener Reaktionsraum', color: '#2f7fd6', anchor: 'dyn:innenraum', world: 'aggregate', stages: [1],
+    meshes: ['Wasser_Innen'],
+    text: 'Das Vesikel schließt Wasser ein und trennt es vom Wasser außen. So entstehen getrennte Räume (Kompartimente) – wie bei einer Zelle. Die Lipid-Doppelschicht ist die Grundstruktur jeder Biomembran.',
+    aufgabe: 'Im Inneren des Vesikels ist Wasser. Vergleiche mit einer Zelle.',
+    facts: [['Bedeutung', 'Kompartimentierung'], ['weiter', 'Modell „Die Biomembran“']],
+    factsAufgabe: [],
+  },
+];
+
+// Rundgang. view: az/el in Grad, d = Abstand, t = Ziel (relativ zur Mitte der Ansicht).
+// stage: Stufe der Ansicht; exp: Ablauf automatisch starten.
+export const TOUR = [
+  // ------------------------------------------------------------ Kapitel Wasser
+  {
+    id: 'aufbau', kicker: 'Wasser · Molekül', title: 'Das Wassermolekül', world: 'molekuel', stage: 0, seconds: 18,
+    view: { az: -18, el: 14, d: 6.5, t: [0, -0.3, 0] }, highlight: ['sauerstoff', 'wasserstoff', 'bindung'],
+    text: 'Ein Sauerstoffatom ist über zwei Elektronenpaarbindungen mit zwei Wasserstoffatomen verbunden: H₂O. Sauerstoff hat sechs Valenzelektronen, jedes Wasserstoffatom eines. Mit den gemeinsamen Elektronenpaaren erreichen alle Atome die Edelgaskonfiguration.',
+    aufgabe: 'Beschreibe den Aufbau des Wassermoleküls: Welche Atome, wie viele Bindungen? Zeichne die Lewis-Formel (mit allen Valenzelektronen).',
+  },
+  {
+    id: 'gewinkelt', kicker: 'Wasser · Molekül', title: 'Warum das Molekül gewinkelt ist', world: 'molekuel', stage: 1, seconds: 20,
+    view: { az: -40, el: 18, d: 7, t: [0, -0.2, 0] }, highlight: ['freiep', 'winkel'],
+    text: 'Um das Sauerstoffatom liegen vier Elektronenpaare: zwei bindende und zwei freie. Sie stoßen sich ab und ordnen sich etwa wie ein Tetraeder an. Deshalb ist das Molekül gewinkelt – der Winkel beträgt 104,5°.',
+    aufgabe: 'Die Keulen stehen für Elektronenpaare. Beschreibe ihre Anordnung um das Sauerstoffatom und erkläre damit die Form des Moleküls. Drehe dazu das Modell.',
+  },
+  {
+    id: 'polar', kicker: 'Wasser · Molekül', title: 'Polare Bindungen: δ+ und δ−', world: 'molekuel', stage: 2, seconds: 22,
+    view: { az: -14, el: 10, d: 13, t: [0, -0.3, 0] }, highlight: ['bindung', 'teilladung'],
+    text: 'Sauerstoff ist viel elektronegativer als Wasserstoff (3,5 gegenüber 2,1). Er zieht die bindenden Elektronenpaare zu sich heran. Am Sauerstoff entsteht eine negative Teilladung (δ−), an jedem Wasserstoffatom eine positive (δ+). Die Hülle zeigt das: rot negativ, blau positiv.',
+    aufgabe: 'Beobachte die bindenden Elektronenpaare beim Wechsel in diese Stufe. Beschreibe die Farben der Hülle und erkläre sie mit den Elektronegativitäten (O: 3,5; H: 2,1).',
+  },
+  {
+    id: 'dipol', kicker: 'Wasser · Molekül', title: 'Wasser ist ein Dipol', world: 'molekuel', stage: 3, seconds: 24,
+    view: { az: 0, el: 6, d: 22, t: [2.8, -0.9, 0] }, highlight: ['dipol', 'co2'],
+    text: 'Polare Bindungen allein reichen nicht: Auch CO₂ hat polare Bindungen, ist aber gestreckt – die Ladungsschwerpunkte fallen zusammen. Beim gewinkelten Wassermolekül liegen sie auseinander: Wasser ist ein Dipol, ein polarer Stoff.',
+    aufgabe: 'Vergleiche Wasser (links) und Kohlenstoffdioxid (rechts): Bau, Polarität der Bindungen, Lage der Ladungsschwerpunkte. Formuliere zwei Bedingungen dafür, dass ein Molekül ein Dipol ist.',
+  },
+  {
+    id: 'bruecke', kicker: 'Wasser · Wasserstoffbrücken', title: 'Eine Wasserstoffbrücke', world: 'bruecken', stage: 0, seconds: 20,
+    view: { az: -10, el: 12, d: 13, t: [0, 0, 0] }, highlight: ['hbruecke'],
+    text: 'Das positiv teilgeladene H-Atom des einen Moleküls zieht ein freies Elektronenpaar des negativ teilgeladenen O-Atoms im Nachbarmolekül an. Diese Wasserstoffbrücke ist viel schwächer als eine Elektronenpaarbindung, aber stärker als andere Anziehungen zwischen Molekülen.',
+    aufgabe: 'Die gestrichelte Linie zeigt eine Anziehung zwischen zwei Wassermolekülen. Welche Atome verbindet sie? Erkläre die Anziehung mit den Teilladungen.',
+  },
+  {
+    id: 'netz', kicker: 'Wasser · Wasserstoffbrücken', title: 'Ein Netzwerk, das sich ständig umbaut', world: 'bruecken', stage: 1, seconds: 24,
+    view: { az: -20, el: 18, d: 46, t: [-2, -1, 0] }, highlight: ['hbruecke', 'netz'],
+    text: 'In flüssigem Wasser ist jedes Molekül über etwa drei bis vier Brücken mit Nachbarn verbunden. Durch die Wärmebewegung reißen Brücken und bilden sich neu – in Billionstelsekunden (hier stark verlangsamt). Das Netzwerk erklärt, warum Wasser erst bei 100 °C siedet.',
+    aufgabe: 'Beobachte das Netzwerk eine Minute lang. Beschreibe, was mit den einzelnen Brücken geschieht. Zähle bei einem Molekül, wie viele Brücken es höchstens bildet.',
+  },
+  {
+    id: 'natrium', kicker: 'Wasser · Ionen', title: 'Ein Natrium-Ion in Wasser', world: 'ionen', seconds: 20,
+    view: { az: -14, el: 14, d: 30, t: [-11, 0, 0] }, highlight: ['na', 'hydrat'],
+    text: 'Das positive Na⁺-Ion zieht die negativ teilgeladenen Sauerstoffatome an. Etwa sechs Wassermoleküle bilden eine Hydrathülle, ihre Wasserstoffatome zeigen nach außen.',
+    aufgabe: 'Beschreibe, wie die hervorgehobenen Wassermoleküle zum Na⁺-Ion ausgerichtet sind, und erkläre die Ausrichtung mit den Teilladungen.',
+  },
+  {
+    id: 'chlorid', kicker: 'Wasser · Ionen', title: 'Ein Chlorid-Ion in Wasser', world: 'ionen', seconds: 20,
+    view: { az: 14, el: 14, d: 30, t: [11, 0, 0] }, highlight: ['cl', 'hydrat'],
+    text: 'Beim negativen Cl⁻-Ion ist es umgekehrt: Die Wassermoleküle richten ein Wasserstoffatom (δ+) auf das Ion. Gelöste Ionen sind also nie „nackt“, sondern tragen eine Hülle aus Wasser. Das macht sie groß und hydrophil.',
+    aufgabe: 'Vergleiche die Ausrichtung der Wassermoleküle beim Cl⁻-Ion mit der beim Na⁺-Ion. Begründe den Unterschied.',
+  },
+  {
+    id: 'oberflaeche', kicker: 'Wasser · Oberflächenspannung', title: 'Innen und an der Oberfläche', world: 'oberflaeche', stage: 0, seconds: 26,
+    view: { az: -12, el: 10, d: 42, t: [0, 6, 0] }, highlight: ['innen', 'rand', 'kraefte'],
+    text: 'Ein Molekül im Inneren wird von allen Seiten gleich stark angezogen. An der Oberfläche fehlen die Nachbarn nach oben: Die Moleküle werden zur Seite und nach innen gezogen und bilden weniger Wasserstoffbrücken. Die Oberfläche verhält sich wie eine gespannte Haut – das ist die Oberflächenspannung.',
+    aufgabe: 'Vergleiche die Pfeile am Molekül im Inneren und am Molekül an der Oberfläche. Schalte „Zählen“ ein: Wo bilden die Moleküle weniger Wasserstoffbrücken? Erkläre damit die Oberflächenspannung.',
+  },
+  {
+    id: 'klammer', kicker: 'Wasser · Oberflächenspannung', title: 'Eine Büroklammer schwimmt', world: 'oberflaeche', stage: 1, seconds: 18,
+    view: { az: 8, el: 9, d: 19, t: [120.4, 3.2, -1.5] }, highlight: ['klammer', 'haut'],
+    text: 'Eine Büroklammer aus Stahl ist fast achtmal dichter als Wasser und schwimmt trotzdem, wenn man sie vorsichtig auflegt. Sie drückt eine Mulde in die Oberfläche, die gespannte „Haut“ trägt sie. Auch Wasserläufer nutzen das.',
+    aufgabe: 'Beschreibe die Wasseroberfläche um die Büroklammer. Erkläre, warum die Klammer nicht untergeht. Stelle eine Vermutung auf, was ein Tropfen Spülmittel bewirkt.',
+  },
+  // ------------------------------------------------------------ Kapitel Lipide
+  {
+    id: 'fettsaeuren', kicker: 'Lipide · Bausteine', title: 'Fettsäuren', world: 'lipide', stage: 0, seconds: 22,
+    view: { az: -6, el: 6, d: 64, t: [-5, -1, 0] }, highlight: ['carboxy', 'kette', 'doppel'],
+    text: 'Fettsäuren haben eine polare Carboxy-Gruppe und eine lange, unpolare Kohlenwasserstoff-Kette. Die Palmitinsäure (links) ist gesättigt und gerade. Die Ölsäure (rechts) hat eine cis-Doppelbindung und deshalb einen Knick.',
+    aufgabe: 'Vergleiche die beiden Fettsäuren. Ordne „polar“ und „unpolar“ den Teilen des Moleküls zu und begründe mit den Elektronegativitäten (C: 2,5; H: 2,1; O: 3,5). Schalte dazu „Polarität“ ein.',
+  },
+  {
+    id: 'fett', kicker: 'Lipide · Speicherlipid', title: 'Fett: Glycerin und drei Fettsäuren', world: 'lipide', stage: 1, seconds: 20,
+    view: { az: -14, el: 10, d: 60, t: [-6, 1, 0] }, highlight: ['glycerin', 'ester', 'kette'],
+    text: 'Ein Fettmolekül (Triglycerid) entsteht aus Glycerin und drei Fettsäuren. In den Esterbindungen sind die polaren O–H-Gruppen verschwunden. Das ganze Molekül ist unpolar: hydrophob und lipophil.',
+    aufgabe: 'Zähle die Bausteine des Fettmoleküls. Vergleiche die Verknüpfungsstellen (Esterbindungen) mit der Carboxy-Gruppe der freien Fettsäure. Ist das Fett polar oder unpolar?',
+  },
+  {
+    id: 'phospholipid', kicker: 'Lipide · Membranlipid', title: 'Das Phospholipid', world: 'lipide', stage: 2, seconds: 22,
+    view: { az: -18, el: 8, d: 72, t: [-7, 1.5, 0] }, highlight: ['phosphat', 'glycerin', 'kette'],
+    text: 'Im Phospholipid trägt das Glycerin nur zwei Fettsäuren. An der dritten Stelle sitzt eine geladene Phosphatgruppe, verbunden mit Cholin. Das Molekül hat also einen stark polaren Teil und einen unpolaren Teil.',
+    aufgabe: 'Vergleiche das Phospholipid mit dem Fettmolekül: Was ist gleich, was ist anders? Markiere (Polarität) den hydrophilen und den hydrophoben Teil.',
+  },
+  {
+    id: 'symbol', kicker: 'Lipide · Vereinfachung', title: 'Kopf und zwei Schwänze: amphiphil', world: 'lipide', stage: 3, seconds: 20,
+    view: { az: -18, el: 8, d: 72, t: [-7, 1.5, 0] }, highlight: ['kopf', 'schwanz'],
+    text: 'Für größere Bilder vereinfacht man das Phospholipid zu einem Symbol: ein hydrophiler Kopf, zwei hydrophobe Schwänze (einer mit Knick). Moleküle mit hydrophilem und hydrophobem Teil heißen amphiphil.',
+    aufgabe: 'Ordne den Teilen des Symbols die Atomgruppen des Phospholipids zu. Erkläre den Begriff „amphiphil“.',
+  },
+  {
+    id: 'phasen', kicker: 'Lipide · Begriffe', title: 'Öl und Wasser: hydrophil, lipophil, amphiphil', world: 'phasen', seconds: 22, exp: { run: true },
+    view: { az: -16, el: 10, d: 190, t: [-16, 2, 0] }, highlight: ['hydrophil', 'fett', 'amphiphil'],
+    text: 'Nach dem Schütteln trennen sich Öl und Wasser. Hydrophile (= lipophobe) Stoffe wie Glucose und Ionen bleiben im Wasser. Hydrophobe (= lipophile) Fette sammeln sich im Öl. Amphiphile Phospholipide sitzen an der Grenzfläche: Kopf im Wasser, Schwänze im Öl.',
+    aufgabe: 'Beobachte, wohin die verschiedenen Teilchen nach dem Schütteln wandern. Erstelle eine Tabelle mit den Begriffen hydrophil, hydrophob, lipophil, lipophob, amphiphil, ihrer Bedeutung und je einem Beispiel aus dem Modell.',
+  },
+  {
+    id: 'pfeffer', kicker: 'Lipide · Experiment', title: 'Der Pfefferversuch', world: 'pfeffer', seconds: 18, exp: { run: true },
+    view: { az: -4, el: 46, d: 112, t: [-36, 0, 4] }, highlight: ['pfeffer', 'pipette'],
+    text: 'Pfeffer schwimmt gleichmäßig verteilt auf dem Wasser. Ein Tropfen Spülmittel in die Mitte – und der Pfeffer flieht schlagartig zum Rand.',
+    aufgabe: 'Beschreibe genau, was mit dem Pfeffer geschieht, nachdem der Tropfen die Oberfläche berührt. Stelle eine Vermutung auf.',
+  },
+  {
+    id: 'pfeffer2', kicker: 'Lipide · Erklärung', title: 'Ein Film breitet sich aus', world: 'pfeffer', seconds: 22, exp: { run: true },
+    view: { az: 0, el: 4, d: 98, t: [26, 12, 0] }, highlight: ['film', 'wasseroben'],
+    text: 'Die amphiphilen Moleküle breiten sich als Monoschicht aus: Köpfe ins Wasser, Schwänze in die Luft. Wo sie sich zwischen die Wassermoleküle schieben, reißen Wasserstoffbrücken – die Oberflächenspannung sinkt. Der noch intakte Rand zieht die Oberfläche nach außen und nimmt den Pfeffer mit.',
+    aufgabe: 'Beobachte in der Lupe die Phospholipide und die Wasserstoffbrücken an der Oberfläche. Erkläre damit die Beobachtung im Pfefferversuch.',
+  },
+  {
+    id: 'micelle', kicker: 'Lipide · in Wasser', title: 'Micellen', world: 'aggregate', stage: 0, seconds: 20, exp: { run: true },
+    view: { az: -18, el: 12, d: 125, t: [-14, -4, 0] }, highlight: ['micelle'],
+    text: 'Amphiphile mit einem Schwanz (Seifen, Fettsäuren) lagern sich in Wasser von selbst zu Micellen zusammen: Köpfe außen, Schwänze innen, weg vom Wasser. Antrieb ist der hydrophobe Effekt – die Wassermoleküle bilden so die meisten Wasserstoffbrücken untereinander.',
+    aufgabe: 'Beschreibe, wie sich die Moleküle anordnen. Erkläre die Anordnung mit den Begriffen hydrophil und hydrophob. Schalte „Schnitt“ um und sieh ins Innere.',
+  },
+  {
+    id: 'vesikel', kicker: 'Lipide · in Wasser', title: 'Doppelschicht und Vesikel', world: 'aggregate', stage: 1, seconds: 26, exp: { run: true },
+    view: { az: -16, el: 22, d: 640, t: [0, 0, 0] }, highlight: ['doppelschicht', 'innenraum'],
+    text: 'Phospholipide mit zwei Schwänzen bilden Doppelschichten. Ein flacher Fleck hat einen offenen Rand, an dem Schwänze ans Wasser grenzen. Er krümmt sich und schließt sich zum Vesikel – einem Bläschen mit Wasser innen und außen.',
+    aufgabe: 'Beschreibe die Bildung des Vesikels in drei Schritten. Erkläre, warum der flache Fleck nicht bestehen bleibt.',
+  },
+  {
+    id: 'ausblick', kicker: 'Ausblick', title: 'Von hier zur Biomembran', world: 'aggregate', stage: 1, seconds: 20, exp: { end: true },
+    view: { az: -30, el: 10, d: 330, t: [0, 40, 0] }, highlight: ['innenraum'],
+    text: 'Die Lipid-Doppelschicht ist die Grundstruktur jeder Biomembran: Sie trennt Räume, lässt fettlösliche Stoffe leicht, Ionen mit Hydrathülle aber kaum hindurch. Wie Forscher den Aufbau der Membran nach und nach aufklärten, zeigt das Modell „Die Biomembran“.',
+    aufgabe: 'Stelle eine Vermutung auf: Welche Stoffe können die Lipid-Doppelschicht leicht durchqueren, welche nicht? Begründe mit den Begriffen dieses Modells.',
+  },
+];

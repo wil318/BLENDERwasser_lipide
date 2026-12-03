@@ -1,0 +1,23 @@
+{
+  "name": "Wasser und Lipide – 3D-Modell",
+  "short_name": "Wasser & Lipide",
+  "description": "Interaktives 3D-Modell: Wassermolekül, Wasserstoffbrücken, Lipide, Micellen und Vesikel.",
+  "lang": "de",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#060c18",
+  "theme_color": "#060c18",
+  "categories": ["education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "img/render.jpg", "sizes": "1600x1000", "type": "image/jpeg", "form_factor": "wide", "label": "Wasser und Lipide" }
+  ]
+}

@@ -1,0 +1,6 @@
+# Nur lokal (nicht hochladen): Arbeitsblätter, Sicherungen
+lokal/
+*.blend1
+.claude/
+.DS_Store
+__pycache__/
