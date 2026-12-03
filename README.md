@@ -2,6 +2,9 @@
 
 Vorstufe zum Modell **„Die Biomembran“** (`../BLENDERbiomembran`) für Biologie, Klasse 11 (EF, Sek. II). Gleicher Stil und gleiche Technik: Blender → Three.js, Rundgang mit Stationen, Vollfassung und Aufgabenfassung.
 
+**Online:** https://wil318.github.io/BLENDERwasser_lipide/ · Aufgabenfassung: https://wil318.github.io/BLENDERwasser_lipide/?aufgabe
+(GitHub Pages; jeder Push auf `main`, der `web/` ändert, veröffentlicht neu. Der Ordner `lokal/` mit den Arbeitsblättern wird nicht hochgeladen.)
+
 **Kapitel Wasser**
 - **Molekül:** Kugel-Stab-Modell → Elektronenpaare (tetraedrisch, gewinkelt 104,5°) → Elektronegativität und Teilladungen (Potentialfläche rot/blau) → Dipol mit Ladungsschwerpunkten, Vergleich mit CO₂.
 - **H-Brücken:** zwei Moleküle mit einer Wasserstoffbrücke; Wassertropfen mit Netzwerk, das sich ständig umbaut.
@@ -45,7 +48,7 @@ Dann http://127.0.0.1:5177 öffnen (Aufgabenfassung: http://127.0.0.1:5177/?aufg
 
 ## Arbeitsblatt
 
-`lokal/` enthält das Arbeitsblatt (Schüler- und Lehrerfassung mit Erwartungshorizont) als .docx (Word), .odt (LibreOffice), .pdf und .md. Neu erzeugen:
+`lokal/` enthält das Arbeitsblatt (Schüler- und Lehrerfassung mit Erwartungshorizont) als .docx (Word), .odt (LibreOffice), .pdf und .md, mit QR-Codes zur Online-Fassung. Neu erzeugen (braucht python-docx und qrcode):
 
 ```bash
 cd lokal && python3 baue_arbeitsblatt.py   # braucht python-docx

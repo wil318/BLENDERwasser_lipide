@@ -43,7 +43,13 @@ Eine Animation als „Vorversion“ zum Modell „Die Biomembran“ für Biologi
 8. **Micelle und Vesikel:** Der Zusammenbau ist geskriptet (keine Simulation). In Wirklichkeit entstehen viele kleine Flecken, die verschmelzen. Im flachen Fleck ist die äußere Lage dichter als die innere (Folge der Abbildung).
 9. **Größen:** Atome im Kugel-Stab-Modell verkleinert; Wassermoleküle als „Kalotten“ mit etwas kleineren Radien.
 
+### Veröffentlichung
+- Repository https://github.com/wil318/BLENDERwasser_lipide (öffentlich), GitHub Pages über Workflow `.github/workflows/pages.yml` (Ordner `web/`).
+- Adresse: https://wil318.github.io/BLENDERwasser_lipide/ (Aufgabenfassung mit `?aufgabe`). QR-Codes und Adressen im Arbeitsblatt (Schüler: Aufgabenfassung; Lehrer: beide).
+- `lokal/` (Arbeitsblätter) wird nicht hochgeladen.
+- Arbeitsblätter zusätzlich als .odt.
+
 ### Offen
 - Texte mit Natura Oberstufe EF NRW (Klett 2022) abgleichen (`web/src/content.js`, `lokal/arbeitsblatt_inhalt.py`).
-- iPad-Test (Leistung bei 4000 Lipiden im Vesikel); Veröffentlichung (GitHub Pages) und QR-Code; danach Adressen ins Arbeitsblatt eintragen.
+- iPad-Test (Leistung bei 4000 Lipiden im Vesikel).
 - Optional: Video wie bei Verkupfern/Akku; Eis (Gitter mit Hohlräumen, Dichteanomalie); Wasserläufer.
